@@ -68,15 +68,16 @@
 
 No screenshots are committed to the repository yet. Once running against a seeded MongoDB replica set, save PNG captures under `docs/screenshots/` and replace the checklist below:
 
-- **Login:** `docs/screenshots/login.png` *(placeholder)*
-- **Dashboard (Admin / PM / Developer):** `docs/screenshots/overview.png` *(placeholder)*
-- **Projects List:** `docs/screenshots/projects.png` *(placeholder)*
-- **Project Details:** `docs/screenshots/project-detail.png` *(placeholder)*
-- **Tasks List & Detail:** `docs/screenshots/tasks.png` *(placeholder)*
-- **Kanban Board:** `docs/screenshots/kanban.png` *(placeholder)*
-- **Bug Tracking & Report Modal:** `docs/screenshots/bugs.png` *(placeholder)*
-- **User Management:** `docs/screenshots/users.png` *(placeholder)*
-- **Responsive Mobile UI:** `docs/screenshots/mobile.png` *(placeholder)*
+- **Login:** `docs/screenshots/login.png` ![*(placeholder)*](docs/Images/Login.png)
+- **Dashboard (Admin / PM / Developer):** `docs/screenshots/overview.png` ![*(placeholder)*](docs/Images/Overview.png)
+- **Projects List:** `docs/screenshots/projects.png` ![*(placeholder)*](docs/Images/Projects.png)
+- **Project Details:** `docs/screenshots/project-detail.png` ![*(placeholder)*](docs/Images/Project-Details.png)
+- **Tasks List & Detail:** `docs/screenshots/tasks.png` ![*(placeholder)*](docs/Images/Tasks.png)
+- **Kanban Board:** `docs/screenshots/kanban.png` ![*(placeholder)*](docs/Images/Kanban.png)
+- **Bug Tracking & Report Modal:** `docs/screenshots/bugs.png` ![*(placeholder)*](docs/Images/Bugs.png)
+- **User Management:** `docs/screenshots/users.png` ![*(placeholder)*](docs/Images/Users.png)
+- **Responsive Mobile UI - Overview:** `docs/screenshots/mobile.png` ![*(placeholder)*](docs/Images/Mobile-view-overview.png)
+- **Responsive Mobile UI - Kanban:** `docs/screenshots/mobile.png` ![*(placeholder)*](docs/Images/Mobile-view-kanban.png)
 
 ---
 
