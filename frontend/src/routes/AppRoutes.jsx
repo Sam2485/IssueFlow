@@ -44,7 +44,10 @@ export function AppRoutes() {
                 title="Activity"
                 description="Immutable workspace audit history."
                 icon={Activity}
-                phaseLabel="Phases 8–11"
+                heading="Global activity feed coming soon"
+                message="All audit events are recorded automatically and can be viewed inside each project's Activity tab, on task and bug detail pages, and in Recent Activity on the Overview dashboard."
+                actionLabel="View Overview"
+                actionTo={APP_ROUTES.OVERVIEW}
               />
             }
           />
@@ -58,7 +61,10 @@ export function AppRoutes() {
                   title="Settings"
                   description="Administrative workspace configuration."
                   icon={Settings}
-                  phaseLabel="Future phase"
+                  heading="Workspace settings coming soon"
+                  message="Centralized workspace configuration is planned for a future release. User accounts, roles, and access status can be managed under Users."
+                  actionLabel="Manage Users"
+                  actionTo={APP_ROUTES.ADMIN_USERS}
                 />
               }
             />
