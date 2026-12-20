@@ -413,4 +413,4 @@ See [docs/SECURITY.md](docs/SECURITY.md) for the complete security review and li
 
 ## 17. License
 
-No license has been selected or added to this repository yet.
+[text](LICENSE)
