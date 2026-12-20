@@ -1,0 +1,21 @@
+export const ACTIVITY_ENTITY_TYPES = Object.freeze({
+  PROJECT: 'project',
+  TASK: 'task',
+  BUG: 'bug',
+});
+
+export const ACTIVITY_ENTITY_TYPE_VALUES = Object.freeze(Object.values(ACTIVITY_ENTITY_TYPES));
+
+export const ACTIVITY_ACTIONS = Object.freeze({
+  CREATED: 'CREATED',
+  UPDATED: 'UPDATED',
+  STATUS_CHANGED: 'STATUS_CHANGED',
+  ASSIGNED: 'ASSIGNED',
+  MEMBER_ADDED: 'MEMBER_ADDED',
+  MEMBER_REMOVED: 'MEMBER_REMOVED',
+  ARCHIVED: 'ARCHIVED',
+  UNARCHIVED: 'UNARCHIVED',
+  DELETED: 'DELETED',
+});
+
+export const ACTIVITY_ACTION_VALUES = Object.freeze(Object.values(ACTIVITY_ACTIONS));

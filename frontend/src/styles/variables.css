@@ -1,0 +1,152 @@
+/* ==========================================================================
+   IssueFlow Design Tokens (variables.css)
+   Central source of truth for colors, typography, spacing, borders, radii,
+   shadows, transitions, layout dimensions, and z-index layers.
+   ========================================================================== */
+
+:root {
+  /* Brand & Accent Colors */
+  --color-primary: #0071e3;
+  --color-primary-hover: #005bb5;
+  --color-primary-active: #004c99;
+  --color-primary-soft: #e8f2fc;
+  --color-primary-border: #b8d8f8;
+
+  --color-secondary: #5e5e63;
+  --color-secondary-hover: #3f3f46;
+  --color-secondary-soft: #f2f2f7;
+
+  /* Background & Surface Colors */
+  --color-bg-app: #f5f5f7;
+  --color-bg-subtle: #f2f2f7;
+  --color-bg-muted: #ebebf0;
+  --color-surface: #ffffff;
+  --color-surface-hover: #fafafc;
+  --color-surface-elevated: #ffffff;
+  --color-overlay: rgba(29, 29, 31, 0.36);
+
+  /* Text Colors (tuned for WCAG AA contrast on light surfaces) */
+  --color-text-primary: #1d1d1f;
+  --color-text-secondary: #5e5e63;
+  --color-text-muted: #6e6e73;
+  --color-text-placeholder: #787880;
+  --color-text-inverse: #ffffff;
+  --color-text-link: #0066cc;
+
+  /* Border Colors */
+  --color-border: #e5e5ea;
+  --color-border-subtle: #ededf0;
+  --color-border-strong: #c7c7cc;
+  --color-border-focus: #0071e3;
+
+  /* Semantic Status Colors */
+  --color-success: #176b3a;
+  --color-success-solid: #248a4f;
+  --color-success-soft: #e8f6ee;
+  --color-success-border: #b7e2c8;
+
+  --color-warning: #9a5200;
+  --color-warning-solid: #d97706;
+  --color-warning-soft: #fff3e0;
+  --color-warning-border: #f5d09b;
+
+  --color-danger: #b42318;
+  --color-danger-hover: #912018;
+  --color-danger-solid: #d92d20;
+  --color-danger-soft: #feeceb;
+  --color-danger-border: #f6c4c0;
+
+  --color-info: #005bb5;
+  --color-info-solid: #0071e3;
+  --color-info-soft: #e8f2fc;
+  --color-info-border: #b8d8f8;
+
+  --color-neutral: #4a505c;
+  --color-neutral-soft: #f0f1f4;
+  --color-neutral-border: #d8dce3;
+
+  /* Review / In-Review Accent (soft iOS indigo) */
+  --color-indigo: #4338ca;
+  --color-indigo-soft: #eef2ff;
+  --color-indigo-border: #c7d2fe;
+
+  /* Typography */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace;
+
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-base: 0.875rem; /* 14px */
+  --text-md: 0.9375rem; /* 15px */
+  --text-lg: 1.0625rem; /* 17px */
+  --text-xl: 1.25rem; /* 20px */
+  --text-2xl: 1.5rem; /* 24px */
+  --text-3xl: 1.75rem; /* 28px */
+
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+
+  /* 4px Spacing Scale */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Border Width & Radii */
+  --border-width: 1px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+
+  /* Shadows (subtle, Apple-inspired depth) */
+  --shadow-none: none;
+  --shadow-xs: 0 1px 2px rgba(29, 29, 31, 0.04);
+  --shadow-sm: 0 2px 6px rgba(29, 29, 31, 0.06), 0 1px 2px rgba(29, 29, 31, 0.04);
+  --shadow-md: 0 8px 24px rgba(29, 29, 31, 0.08), 0 2px 6px rgba(29, 29, 31, 0.04);
+  --shadow-lg: 0 20px 48px rgba(29, 29, 31, 0.14), 0 4px 12px rgba(29, 29, 31, 0.06);
+  --shadow-focus: 0 0 0 3px rgba(0, 113, 227, 0.24);
+  --shadow-focus-danger: 0 0 0 3px rgba(217, 45, 32, 0.2);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-slow: 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Layout Dimensions */
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+  --content-max-width: 1360px;
+
+  /* Z-Index Scale */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-dropdown: 40;
+  --z-drawer-backdrop: 50;
+  --z-drawer: 60;
+  --z-modal-backdrop: 70;
+  --z-modal: 80;
+  --z-toast: 100;
+}
