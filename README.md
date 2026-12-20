@@ -413,4 +413,4 @@ See [docs/SECURITY.md](docs/SECURITY.md) for the complete security review and li
 
 ## 17. License
 
-[text](LICENSE)
+[LICENSE FILE](LICENSE)
