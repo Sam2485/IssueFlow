@@ -431,7 +431,8 @@ See [docs/SECURITY.md](docs/SECURITY.md) for the complete security review and li
 │   ├── ARCHITECTURE.md
 │   ├── API.md
 │   ├── SECURITY.md
-│   └── DATABASE.md
+│   ├── DATABASE.md
+│   └── AI_DEVELOPMENT_ACTIVITIES.md
 ├── .editorconfig
 ├── .gitignore
 ├── .node-version
@@ -441,6 +442,18 @@ See [docs/SECURITY.md](docs/SECURITY.md) for the complete security review and li
 
 ---
 
-## 17. License
+## 17. AI-Assisted Development and Verification
+
+IssueFlow was built transparently with two distinct AI tool roles alongside hands-on candidate verification:
+
+- **Antigravity (primary implementation tool):** Used throughout all 16 approved development phases (architecture planning, layered backend implementation, external CSS design system, React frontend, test suites, documentation), plus subsequent MongoDB Atlas configuration and post-audit remediation (`c69470a`).
+- **Code0 (post-implementation inspection & read-only audit):** Used after the 16-phase application was complete to inspect and understand the codebase, draft a repository-polish plan (`.code0/tasks/6b27c87b1e966c2ba1d5f337.md`, originally committed in `11781ac` and later cleaned up in `c69470a`), and conduct a read-only code audit. Code0 did not implement IssueFlow's application features.
+- **Independent verification:** All audit findings were checked directly against source files, follow-up fixes were approved selectively, live MongoDB Atlas connectivity and transactions were tested directly, and the full test suites (`122/122` backend, `56/56` frontend), linters, formatters, and production build were executed on Node.js `v26.15.1`.
+
+See [docs/AI_DEVELOPMENT_ACTIVITIES.md](docs/AI_DEVELOPMENT_ACTIVITIES.md) for the full 5-activity breakdown, supporting evidence, and attribution notes.
+
+---
+
+## 18. License
 
 [LICENSE FILE](LICENSE)
