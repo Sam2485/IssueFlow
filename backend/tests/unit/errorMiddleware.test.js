@@ -53,6 +53,11 @@ describe('Centralized error handler middleware', () => {
     expect(jsonRes.statusCode).toBe(400);
     expect(jsonRes.body.error.code).toBe('INVALID_JSON');
 
+    const tooLargeRes = createMockRes();
+    handler({ type: 'entity.too.large', status: 413 }, {}, tooLargeRes, vi.fn());
+    expect(tooLargeRes.statusCode).toBe(413);
+    expect(tooLargeRes.body.error.code).toBe('PAYLOAD_TOO_LARGE');
+
     const castRes = createMockRes();
     handler({ name: 'CastError', path: '_id' }, {}, castRes, vi.fn());
     expect(castRes.statusCode).toBe(400);

@@ -20,6 +20,7 @@ export function KanbanPage() {
   const [selectedProjectId, setSelectedProjectId] = useState(initialProjectRef.current);
   const [selectedProject, setSelectedProject] = useState(null);
   const [tasks, setTasks] = useState([]);
+  const [tasksTotal, setTasksTotal] = useState(0);
   const [searchInput, setSearchInput] = useState(searchParams.get('search') ?? '');
   const [priorityFilter, setPriorityFilter] = useState(searchParams.get('priority') ?? '');
   const [assigneeFilter, setAssigneeFilter] = useState(searchParams.get('assignee') ?? '');
@@ -46,6 +47,17 @@ export function KanbanPage() {
     }
     setSearchParams(next, { replace: true });
   }, [selectedProjectId, debouncedSearch, priorityFilter, assigneeFilter, setSearchParams]);
+
+  const urlProjectParam = searchParams.get('project') ?? '';
+  const prevUrlProjectRef = useRef(urlProjectParam);
+  useEffect(() => {
+    if (urlProjectParam !== prevUrlProjectRef.current) {
+      prevUrlProjectRef.current = urlProjectParam;
+      if (urlProjectParam && urlProjectParam !== selectedProjectId) {
+        setSelectedProjectId(urlProjectParam);
+      }
+    }
+  }, [urlProjectParam, selectedProjectId]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -116,6 +128,7 @@ export function KanbanPage() {
         }
         const tasksRes = await listTasksRequest(params, { signal });
         setTasks(tasksRes.tasks);
+        setTasksTotal(tasksRes.pagination?.total ?? tasksRes.tasks.length);
       } catch (err) {
         if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
           return;
@@ -205,6 +218,24 @@ export function KanbanPage() {
         <div className="alert alert--warning mb-4" role="status">
           <div className="alert__content">
             This project is archived and read-only. Task movement is disabled.
+          </div>
+        </div>
+      )}
+
+      {tasksTotal > tasks.length && (
+        <div className="alert alert--warning mb-4" role="status">
+          <div className="alert__content">
+            Showing the first {tasks.length} of {tasksTotal} tasks. Use filters or the Tasks list to
+            view all items.
+          </div>
+        </div>
+      )}
+
+      {hasActiveFilter && !isArchived && (
+        <div className="alert alert--info mb-4" role="status">
+          <div className="alert__content">
+            Filters are active. Moving cards between columns updates their status; clear filters to
+            reorder cards within a column.
           </div>
         </div>
       )}
@@ -300,6 +331,7 @@ export function KanbanPage() {
           user={user}
           projectManagerId={selectedProject?.manager?.id}
           isArchived={isArchived}
+          isFiltered={hasActiveFilter}
           onMoveSuccess={() => {
             if (hasActiveFilter) {
               loadTasks();

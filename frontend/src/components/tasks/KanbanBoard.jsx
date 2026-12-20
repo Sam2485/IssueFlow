@@ -53,6 +53,7 @@ export function KanbanBoard({
   user,
   projectManagerId,
   isArchived,
+  isFiltered = false,
   onMoveSuccess,
 }) {
   const [draggedTask, setDraggedTask] = useState(null);
@@ -130,6 +131,11 @@ export function KanbanBoard({
       return;
     }
 
+    if (task.status === targetStatus && isFiltered) {
+      setMoveError('Clear active filters to reorder cards within a column.');
+      return;
+    }
+
     if (task.status === targetStatus && task.position === targetIndex) {
       return;
     }
@@ -142,10 +148,12 @@ export function KanbanBoard({
 
     try {
       // Strictly use the dedicated status/workflow endpoint (PATCH /api/v1/tasks/:id/status).
-      const updated = await updateTaskStatusRequest(task.id, {
-        status: targetStatus,
-        position: targetIndex,
-      });
+      // While filters are active, omit `position` so the backend appends safely instead of
+      // overwriting global DB ordering with a filtered-subset index.
+      const payload = isFiltered
+        ? { status: targetStatus }
+        : { status: targetStatus, position: targetIndex };
+      const updated = await updateTaskStatusRequest(task.id, payload);
 
       const synced = optimistic.map((item) =>
         item.id === updated.id ? { ...item, ...updated } : item,

@@ -16,7 +16,8 @@
     "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\" --no-error-on-unmatched-pattern",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seed:admin": "node src/utils/seed.js --admin"
+    "seed:admin": "node src/utils/seed.js --admin",
+    "db:sync-indexes": "node src/utils/syncIndexes.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

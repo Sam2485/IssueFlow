@@ -68,6 +68,21 @@ describe('Environment validation (parseEnv)', () => {
     ).toThrow(/FRONTEND_URL/);
   });
 
+  it('accepts comma-separated FRONTEND_URL origins and rejects any invalid entry', () => {
+    const env = parseEnv({
+      NODE_ENV: 'test',
+      FRONTEND_URL: 'http://localhost:5173, https://app.issueflow.example.com/',
+    });
+    expect(env.frontendUrl).toBe('http://localhost:5173, https://app.issueflow.example.com');
+
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'test',
+        FRONTEND_URL: 'http://localhost:5173, invalid-origin',
+      }),
+    ).toThrow(/FRONTEND_URL/);
+  });
+
   it('accepts a valid production configuration with secure defaults', () => {
     const env = parseEnv({
       NODE_ENV: 'production',

@@ -72,12 +72,12 @@ function formatOverdueTask(task) {
   };
 }
 
-async function aggregateProjectProgress(projectMatch, projectLimit, extraTaskMatch = {}) {
+async function aggregateProjectProgress(projectMatch, projectLimit, extraWorkItemMatch = {}) {
   const taskPipeline = [
     {
       $match: {
         $expr: { $eq: ['$project', '$$projectId'] },
-        ...extraTaskMatch,
+        ...extraWorkItemMatch,
       },
     },
     {
@@ -96,7 +96,7 @@ async function aggregateProjectProgress(projectMatch, projectLimit, extraTaskMat
       $match: {
         $expr: { $eq: ['$project', '$$projectId'] },
         status: { $ne: BUG_STATUSES.CLOSED },
-        ...extraTaskMatch,
+        ...extraWorkItemMatch,
       },
     },
     {

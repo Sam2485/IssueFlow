@@ -11,6 +11,10 @@ export class ErrorBoundary extends Component {
     return { hasError: true };
   }
 
+  handleReset = () => {
+    this.setState({ hasError: false });
+  };
+
   render() {
     if (this.state.hasError) {
       return (
@@ -18,15 +22,20 @@ export class ErrorBoundary extends Component {
           <AlertCircle size={36} className="text-danger" aria-hidden="true" />
           <h1>Something went wrong</h1>
           <p className="text-secondary">
-            An unexpected display error occurred. Please reload the page.
+            An unexpected display error occurred. You can retry or reload the application.
           </p>
-          <button
-            type="button"
-            className="btn btn--primary"
-            onClick={() => window.location.reload()}
-          >
-            Reload Application
-          </button>
+          <div className="flex gap-3">
+            <button type="button" className="btn btn--secondary" onClick={this.handleReset}>
+              Try Again
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => window.location.reload()}
+            >
+              Reload Application
+            </button>
+          </div>
         </main>
       );
     }

@@ -2,6 +2,8 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+const PROTOTYPE_POLLUTION_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function stripDangerousKeys(target) {
   if (Array.isArray(target)) {
     for (let i = 0; i < target.length; i += 1) {
@@ -15,7 +17,7 @@ function stripDangerousKeys(target) {
   }
 
   for (const key of Object.keys(target)) {
-    if (key.startsWith('$') || key.includes('.')) {
+    if (key.startsWith('$') || key.includes('.') || PROTOTYPE_POLLUTION_KEYS.has(key)) {
       delete target[key];
       continue;
     }

@@ -9,6 +9,8 @@ import {
   verifyRefreshToken,
 } from '../utils/token.js';
 
+const DUMMY_PASSWORD_HASH = '$2a$10$CwTycUXWue0Thq9StjUM0uJ8uJ6hQ9G2i1K0N6e9o7y2X3v4b5n6m';
+
 /**
  * Explicit DTO allowlist ensures no sensitive or internal fields leave the service.
  */
@@ -55,7 +57,9 @@ export async function login({ email, password }, env) {
   const user = await User.findOne({ email: normalizedEmail }).select('+passwordHash');
 
   // Verify credentials before checking isActive to avoid leaking account status.
+  // Run a dummy bcrypt comparison on unknown email to minimize timing differences.
   if (!user) {
+    await comparePassword(password, DUMMY_PASSWORD_HASH);
     throw new AppError('Invalid email or password', {
       statusCode: 401,
       code: 'INVALID_CREDENTIALS',
@@ -159,19 +163,13 @@ export async function refreshSession(rawRefreshToken, env) {
     });
   }
 
-  const {
-    accessToken,
-    refreshToken: newRefreshToken,
-    refreshTokenHash: newHash,
-  } = await issueSessionTokens(user, env);
-
-  // Atomically revoke the old token so concurrent replays cannot both succeed.
+  // Atomically revoke the old token FIRST so concurrent replays cannot both succeed
+  // or write unused replacement RefreshToken documents.
   const rotated = await RefreshToken.findOneAndUpdate(
     { _id: existing._id, revokedAt: null },
     {
       $set: {
         revokedAt: new Date(),
-        replacedByTokenHash: newHash,
       },
     },
     { returnDocument: 'after' },
@@ -184,6 +182,14 @@ export async function refreshSession(rawRefreshToken, env) {
       code: 'REFRESH_TOKEN_REUSED',
     });
   }
+
+  const {
+    accessToken,
+    refreshToken: newRefreshToken,
+    refreshTokenHash: newHash,
+  } = await issueSessionTokens(user, env);
+
+  await RefreshToken.updateOne({ _id: existing._id }, { $set: { replacedByTokenHash: newHash } });
 
   return {
     user: formatUserDTO(user),

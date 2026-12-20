@@ -262,4 +262,26 @@ describe('KanbanPage & KanbanBoard', () => {
     renderKanbanAs('project_manager', 'pm1');
     expect(await screen.findByText('Server unavailable')).toBeInTheDocument();
   });
+
+  it('omits position when moving cards across columns while filters are active', async () => {
+    const user = userEvent.setup();
+    taskService.updateTaskStatusRequest.mockResolvedValue({
+      ...SAMPLE_TASKS[1],
+      status: 'In Progress',
+      position: 5,
+    });
+
+    renderKanbanAs('project_manager', 'pm1');
+    await screen.findByText('First Todo');
+
+    await user.selectOptions(screen.getByLabelText('Filter by priority'), 'High');
+    expect(await screen.findByText(/filters are active/i)).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Move First Todo to status'), 'In Progress');
+    await waitFor(() => {
+      expect(taskService.updateTaskStatusRequest).toHaveBeenCalledWith('t1', {
+        status: 'In Progress',
+      });
+    });
+  });
 });

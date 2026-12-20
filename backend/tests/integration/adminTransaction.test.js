@@ -166,8 +166,13 @@ describe('Last-admin ACID transaction & sentinel serialization', () => {
     const fulfilled = results.filter((r) => r.status === 'fulfilled');
     const rejected = results.filter((r) => r.status === 'rejected');
 
-    expect(fulfilled).toHaveLength(1);
-    expect(rejected).toHaveLength(3);
+    // Depending on serialization order on the same Admin:
+    // - If deactivate(X) commits first, demote(X) is rejected (1 fulfilled, 3 rejected).
+    // - If demote(X) commits first, deactivate(X) now targets a non-admin and succeeds (2 fulfilled, 2 rejected).
+    // In every execution order, exactly 1 active Admin must remain and all rejections are 409 LAST_ADMIN_PROTECTED.
+    expect(fulfilled.length).toBeGreaterThanOrEqual(1);
+    expect(fulfilled.length).toBeLessThanOrEqual(2);
+    expect(rejected.length).toBe(4 - fulfilled.length);
     for (const r of rejected) {
       expect(r.reason.statusCode).toBe(409);
       expect(r.reason.code).toBe('LAST_ADMIN_PROTECTED');

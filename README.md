@@ -6,7 +6,7 @@
 ![React](https://img.shields.io/badge/React-18-61DAFB)
 ![Express](https://img.shields.io/badge/Express-4.22.3-000000)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%209-47A248)
-![Tests](https://img.shields.io/badge/Tests-175%20Passing-2ea44f)
+![Tests](https://img.shields.io/badge/Tests-178%20Passing-2ea44f)
 
 **Status:** All 16 development phases complete (verified on Node.js `v26.15.1` on 2026-12-20).
 
@@ -66,18 +66,18 @@
 
 ## 4. Screenshots
 
-No screenshots are committed to the repository yet. Once running against a seeded MongoDB replica set, save PNG captures under `docs/screenshots/` and replace the checklist below:
-
-- **Login:** `docs/screenshots/login.png` ![*(placeholder)*](docs/Images/Login.png)
-- **Dashboard (Admin / PM / Developer):** `docs/screenshots/overview.png` ![*(placeholder)*](docs/Images/Overview.png)
-- **Projects List:** `docs/screenshots/projects.png` ![*(placeholder)*](docs/Images/Projects.png)
-- **Project Details:** `docs/screenshots/project-detail.png` ![*(placeholder)*](docs/Images/Project-Details.png)
-- **Tasks List & Detail:** `docs/screenshots/tasks.png` ![*(placeholder)*](docs/Images/Tasks.png)
-- **Kanban Board:** `docs/screenshots/kanban.png` ![*(placeholder)*](docs/Images/Kanban.png)
-- **Bug Tracking & Report Modal:** `docs/screenshots/bugs.png` ![*(placeholder)*](docs/Images/Bugs.png)
-- **User Management:** `docs/screenshots/users.png` ![*(placeholder)*](docs/Images/Users.png)
-- **Responsive Mobile UI - Overview:** `docs/screenshots/mobile.png` ![*(placeholder)*](docs/Images/Mobile-view-overview.png)
-- **Responsive Mobile UI - Kanban:** `docs/screenshots/mobile.png` ![*(placeholder)*](docs/Images/Mobile-view-kanban.png)
+| View | Preview |
+|---|---|
+| **Login** | ![Login](docs/Images/Login.png) |
+| **Dashboard (Overview)** | ![Overview](docs/Images/Overview.png) |
+| **Projects List** | ![Projects](docs/Images/Projects.png) |
+| **Project Details** | ![Project Details](docs/Images/Project-Details.png) |
+| **Tasks List** | ![Tasks](docs/Images/Tasks.png) |
+| **Kanban Board** | ![Kanban](docs/Images/Kanban.png) |
+| **Bug Tracking** | ![Bugs](docs/Images/Bugs.png) |
+| **User Management** | ![Users](docs/Images/Users.png) |
+| **Mobile – Overview** | ![Mobile Overview](docs/Images/Mobile-view-overview.png) |
+| **Mobile – Kanban** | ![Mobile Kanban](docs/Images/Mobile-view-kanban.png) |
 
 ---
 
@@ -270,7 +270,7 @@ npm install
 cd ..
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
-# Edit backend/.env with your MONGODB_URI (?replicaSet=rs0), JWT secrets (>= 32 chars), and seed credentials
+# Edit backend/.env with your MONGODB_URI (Atlas mongodb+srv://... or local ?replicaSet=rs0), JWT secrets (>= 32 chars), and seed credentials
 
 # 4. Seed the initial Admin account (from backend/)
 cd backend
@@ -286,6 +286,36 @@ npm run dev
 
 *(There is no public self-registration endpoint; new accounts are provisioned by an Admin.)*
 
+### MongoDB Atlas Setup
+
+MongoDB Atlas clusters run as replica sets by default, so IssueFlow's multi-document ACID transactions (last-active-Admin protection, permanent project deletion, and task/bug deletion) work without any code changes.
+
+1. **Create a MongoDB Atlas account:** Sign up or sign in at [https://www.mongodb.com/atlas](https://www.mongodb.com/atlas).
+2. **Create a free cluster:** Create a new project (e.g., `IssueFlow`), click **Create** / **Build a Database**, choose the **M0 (Free)** tier, select a nearby cloud region, and wait for provisioning to complete.
+3. **Create a database user:** Go to **Security → Database Access → Add New Database User**, choose **Password** authentication, enter a username and a strong password, grant **Read and write to any database** (or scope it to the `issueflow` database), and save.
+4. **Configure Network Access:** Go to **Security → Network Access → Add IP Address**. For local development, click **Add Current IP Address** (avoid `0.0.0.0/0` in production; only use it temporarily if your IP changes frequently or your host requires it).
+5. **Obtain the connection string:** Open **Database → Connect → Drivers**, choose **Node.js**, and copy the `mongodb+srv://...` connection string.
+6. **Replace the placeholders:** Swap `<username>` and `<password>` with your database user's credentials (URL-encode special characters in the password such as `@`, `:`, `/`, `?`, `#`, or `%`), replace `<cluster-url>` with your cluster host, and add the database name `/issueflow` before any query parameters:
+   ```text
+   mongodb+srv://<username>:<password>@<cluster-url>/issueflow?retryWrites=true&w=majority
+   ```
+7. **Add `MONGODB_URI` to `backend/.env`:** Copy `backend/.env.example` to `backend/.env` (if you have not already) and set `MONGODB_URI` to your real connection string. If your M0 cluster takes longer on initial connect, you can also increase `MONGODB_SERVER_SELECTION_TIMEOUT_MS=10000`.
+   > **Security warning:** Never commit `backend/.env` or paste real database credentials into source code, documentation, issues, or GitHub. `backend/.env` is already ignored by `.gitignore`.
+8. **Start the backend:** From `backend/`, seed the initial Admin user once (if the database is empty) and start the API server:
+   ```powershell
+   npm run seed:admin
+   npm run dev
+   ```
+   Wait for `[MongoDB] Connected successfully` and `IssueFlow backend (development) running on http://localhost:5000`.
+9. **Verify the database connection:** Open or request `http://localhost:5000/api/health` and confirm it returns HTTP `200` with `"status": "healthy"` and `"database": "connected"` (it returns `503` degraded whenever MongoDB is disconnected).
+10. **Connect MongoDB Compass to the Atlas cluster:** Open **MongoDB Compass**, click **Add new connection**, paste the exact same `mongodb+srv://...` connection string from step 6 (with your real username, URL-encoded password, and `/issueflow`), and click **Connect**. You will see the `issueflow` database and its collections (`users`, `refreshtokens`, `projects`, `tasks`, `bugs`, `activitylogs`, and `system_sentinels`) once the backend seeds/writes data. No Compass packages are needed inside the application.
+
+### Production Index Sync & Docker Compose
+
+- **Production indexes:** `autoIndex` is disabled when `NODE_ENV=production`. Run `npm run db:sync-indexes` inside `backend/` after deploying schema/index changes.
+- **Docker Compose (local replica set + API + Nginx SPA):** Provide `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` (`>= 32` chars each) in your shell or root `.env`, then run `docker compose up --build`. MongoDB automatically initializes `rs0` via its healthcheck.
+- **CI Pipeline:** GitHub Actions (`.github/workflows/ci.yml`) runs Prettier, ESLint, tests, production build, and `npm audit --audit-level=high` for both backend and frontend on every push/PR to `main`.
+
 ---
 
 ## 11. Environment Variables
@@ -296,7 +326,7 @@ npm run dev
 |---|---|
 | `NODE_ENV` | `development`, `test`, or `production` |
 | `PORT` | HTTP server port (default `5000`) |
-| `MONGODB_URI` | MongoDB connection string (replica set required) |
+| `MONGODB_URI` | MongoDB connection string (`mongodb+srv://<username>:<password>@<cluster-url>/issueflow` for Atlas, or `mongodb://...?replicaSet=rs0` locally; replica set required) |
 | `MONGODB_SERVER_SELECTION_TIMEOUT_MS` | Connection timeout in ms (default `5000`) |
 | `FRONTEND_URL` | Comma-separated allowed CORS & CSRF origins |
 | `RATE_LIMIT_WINDOW_MS` | General API rate-limit window in ms (default `900000`) |
@@ -337,8 +367,8 @@ npm audit --audit-level=low
 ```
 
 ### Latest Verified Results (`2026-12-20`, Node.js `v26.15.1` / npm `11.21.3`)
-- **Backend:** `18` test files, **`121/121` tests passed** (`28.68s`), ESLint & Prettier clean, `npm audit`: **`0` vulnerabilities**.
-- **Frontend:** `13` test files, **`54/54` tests passed** (`11.79s`), ESLint & Prettier clean, Vite production build succeeded (`39.03 kB` CSS / `397.91 kB` JS), `npm audit`: **`0` vulnerabilities**.
+- **Backend:** `18` test files, **`122/122` tests passed** (`36.66s`), ESLint & Prettier clean, `npm audit`: **`0` vulnerabilities**.
+- **Frontend:** `13` test files, **`56/56` tests passed** (`9.29s`), ESLint & Prettier clean, Vite production build succeeded with route-level code splitting (`39.03 kB` CSS / `274.82 kB` initial JS entry + lazy route chunks), `npm audit`: **`0` vulnerabilities**.
 - *(Coverage percentage tooling is intentionally not installed to avoid extra dependencies.)*
 
 ---
@@ -369,7 +399,7 @@ See [docs/SECURITY.md](docs/SECURITY.md) for the complete security review and li
 ## 15. Limitations & Future Improvements
 
 **Current Limitations:**
-- No committed screenshots yet (requires a running MongoDB replica set).
+- ~~No committed screenshots yet~~ *(now committed under `docs/Images/`).*
 - `/activity` (global workspace feed) and `/settings` remain intentional placeholder routes.
 - Substring search uses escaped `$regex` (`'i'`); very large datasets would benefit from Atlas Search or text indexes.
 - Rate limiting uses Express's in-memory store (use Redis for multi-instance production scaling).

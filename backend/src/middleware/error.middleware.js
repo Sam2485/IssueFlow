@@ -11,6 +11,15 @@ function normalizeError(err) {
     };
   }
 
+  // Payload exceeds express.json() / urlencoded() limit
+  if (err?.type === 'entity.too.large' || err?.status === 413) {
+    return {
+      statusCode: 413,
+      code: 'PAYLOAD_TOO_LARGE',
+      message: 'Request payload exceeds the allowed size limit',
+    };
+  }
+
   // Invalid JSON body from express.json()
   if (err?.type === 'entity.parse.failed') {
     return {

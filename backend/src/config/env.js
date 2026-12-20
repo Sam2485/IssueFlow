@@ -21,14 +21,23 @@ const httpOriginSchema = z
   .trim()
   .refine(
     (val) => {
-      try {
-        const parsed = new URL(val);
-        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-      } catch {
+      const origins = val
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+      if (origins.length === 0) {
         return false;
       }
+      return origins.every((origin) => {
+        try {
+          const parsed = new URL(origin);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch {
+          return false;
+        }
+      });
     },
-    { message: 'FRONTEND_URL must be a valid http(s) URL' },
+    { message: 'FRONTEND_URL must contain valid http(s) URL(s)' },
   );
 
 const envSchema = z

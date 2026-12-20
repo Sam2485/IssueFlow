@@ -449,14 +449,24 @@ export async function updateTaskStatus(taskId, { status, position }, actor) {
       const clampedIndex = Math.max(0, Math.min(Math.round(position), targetSiblings.length));
       targetSiblings.splice(clampedIndex, 0, task);
 
+      const targetBulkOps = [];
       for (let idx = 0; idx < targetSiblings.length; idx += 1) {
         const item = targetSiblings[idx];
         if (item.position !== idx) {
           item.position = idx;
           if (!item._id.equals(task._id)) {
-            await Task.updateOne({ _id: item._id }, { $set: { position: idx } }, { session });
+            targetBulkOps.push({
+              updateOne: {
+                filter: { _id: item._id },
+                update: { $set: { position: idx } },
+              },
+            });
           }
         }
+      }
+
+      if (targetBulkOps.length > 0) {
+        await Task.bulkWrite(targetBulkOps, { session });
       }
 
       if (previousPosition !== task.position) {
@@ -481,14 +491,20 @@ export async function updateTaskStatus(taskId, { status, position }, actor) {
         .sort({ position: 1, createdAt: 1 })
         .session(session);
 
+      const sourceBulkOps = [];
       for (let idx = 0; idx < sourceSiblings.length; idx += 1) {
         if (sourceSiblings[idx].position !== idx) {
-          await Task.updateOne(
-            { _id: sourceSiblings[idx]._id },
-            { $set: { position: idx } },
-            { session },
-          );
+          sourceBulkOps.push({
+            updateOne: {
+              filter: { _id: sourceSiblings[idx]._id },
+              update: { $set: { position: idx } },
+            },
+          });
         }
+      }
+
+      if (sourceBulkOps.length > 0) {
+        await Task.bulkWrite(sourceBulkOps, { session });
       }
     }
 

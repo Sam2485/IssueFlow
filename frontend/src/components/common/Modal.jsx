@@ -33,6 +33,13 @@ export function Modal({
   const headingId = useId();
   const dialogRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  const closeDisabledRef = useRef(closeDisabled);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    closeDisabledRef.current = closeDisabled;
+  });
 
   useEffect(() => {
     if (!isOpen) {
@@ -54,8 +61,8 @@ export function Modal({
     }
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape' && !closeDisabled) {
-        onClose();
+      if (event.key === 'Escape' && !closeDisabledRef.current) {
+        onCloseRef.current?.();
         return;
       }
 
@@ -106,7 +113,24 @@ export function Modal({
         prev.focus();
       }
     };
-  }, [isOpen, onClose, closeDisabled]);
+  }, [isOpen]);
+
+  // If closeDisabled toggles while open and focus escapes (e.g. X button disabled),
+  // keep focus inside the dialog without resetting previousFocusRef or modal stack.
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    const dialogEl = dialogRef.current;
+    if (dialogEl && !dialogEl.contains(document.activeElement)) {
+      const focusables = getFocusableElements(dialogEl);
+      if (focusables.length > 0 && typeof focusables[0].focus === 'function') {
+        focusables[0].focus();
+      } else {
+        dialogEl.focus();
+      }
+    }
+  }, [isOpen, closeDisabled]);
 
   if (!isOpen) {
     return null;

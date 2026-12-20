@@ -447,6 +447,13 @@ export async function setProjectArchived(projectId, archived, actor) {
  * exactly one final DELETED ActivityLog entry is committed atomically.
  */
 export async function deleteProject(projectId, actor) {
+  if (!actor || actor.role !== ROLES.ADMIN) {
+    throw new AppError('Only administrators can permanently delete projects', {
+      statusCode: 403,
+      code: 'FORBIDDEN',
+    });
+  }
+
   await runInTransaction(async (session) => {
     const project = await Project.findById(projectId).session(session);
     if (!project) {
@@ -508,57 +515,73 @@ export async function addMembers(projectId, userIds, actor) {
 }
 
 export async function removeMember(projectId, userId, actor) {
-  const project = await loadProjectOrThrow(projectId);
-  ensureCanManageProject(project, actor);
-  ensureProjectNotArchived(project);
+  let updatedProjectId;
 
-  const isMember = project.members.some((m) => m.toString() === userId);
-  if (!isMember) {
-    throw new AppError('User is not a member of this project', {
-      statusCode: 404,
-      code: 'MEMBER_NOT_FOUND',
-    });
-  }
+  await runInTransaction(async (session) => {
+    const project = await Project.findById(projectId).session(session);
+    if (!project) {
+      throw new AppError('Project not found', {
+        statusCode: 404,
+        code: 'PROJECT_NOT_FOUND',
+      });
+    }
 
-  const [openTasks, openBugs] = await Promise.all([
-    Task.countDocuments({
-      project: project._id,
-      assignee: userId,
-      status: { $ne: TASK_STATUSES.COMPLETED },
-    }),
-    Bug.countDocuments({
-      project: project._id,
-      assignee: userId,
-      status: { $ne: BUG_STATUSES.CLOSED },
-    }),
-  ]);
+    ensureCanManageProject(project, actor);
+    ensureProjectNotArchived(project);
 
-  if (openTasks > 0 || openBugs > 0) {
-    throw new AppError(
-      'Cannot remove member while they have active assigned tasks or bugs. Reassign them first.',
+    const isMember = project.members.some((m) => m.toString() === userId);
+    if (!isMember) {
+      throw new AppError('User is not a member of this project', {
+        statusCode: 404,
+        code: 'MEMBER_NOT_FOUND',
+      });
+    }
+
+    const [openTasks, openBugs] = await Promise.all([
+      Task.countDocuments({
+        project: project._id,
+        assignee: userId,
+        status: { $ne: TASK_STATUSES.COMPLETED },
+      }).session(session),
+      Bug.countDocuments({
+        project: project._id,
+        assignee: userId,
+        status: { $ne: BUG_STATUSES.CLOSED },
+      }).session(session),
+    ]);
+
+    if (openTasks > 0 || openBugs > 0) {
+      throw new AppError(
+        'Cannot remove member while they have active assigned tasks or bugs. Reassign them first.',
+        {
+          statusCode: 409,
+          code: 'MEMBER_HAS_ACTIVE_WORK',
+          details: { openTasks, openBugs },
+        },
+      );
+    }
+
+    const removedUser = await User.findById(userId).select('name').session(session).lean();
+    project.members = project.members.filter((m) => m.toString() !== userId);
+    await project.save({ session });
+
+    await recordActivity(
       {
-        statusCode: 409,
-        code: 'MEMBER_HAS_ACTIVE_WORK',
-        details: { openTasks, openBugs },
+        project: project._id,
+        entityType: ACTIVITY_ENTITY_TYPES.PROJECT,
+        entityId: project._id,
+        actor: actor._id,
+        action: ACTIVITY_ACTIONS.MEMBER_REMOVED,
+        summary: `Removed ${removedUser?.name ?? 'member'} from "${project.name}"`,
+        changes: [{ field: 'members', from: userId, to: null }],
       },
+      session,
     );
-  }
 
-  const removedUser = await User.findById(userId).select('name').lean();
-  project.members = project.members.filter((m) => m.toString() !== userId);
-  await project.save();
-
-  await recordActivity({
-    project: project._id,
-    entityType: ACTIVITY_ENTITY_TYPES.PROJECT,
-    entityId: project._id,
-    actor: actor._id,
-    action: ACTIVITY_ACTIONS.MEMBER_REMOVED,
-    summary: `Removed ${removedUser?.name ?? 'member'} from "${project.name}"`,
-    changes: [{ field: 'members', from: userId, to: null }],
+    updatedProjectId = project._id;
   });
 
-  return getProjectById(project._id, actor);
+  return getProjectById(updatedProjectId, actor);
 }
 
 export async function getProjectActivity(projectId, query, user) {

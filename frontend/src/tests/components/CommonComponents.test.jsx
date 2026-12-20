@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog.jsx';
@@ -241,9 +242,43 @@ describe('Reusable common components', () => {
       );
 
       expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Try Again' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Reload Application' })).toBeInTheDocument();
     } finally {
       consoleSpy.mockRestore();
     }
+  });
+
+  it('Modal preserves focus restoration across parent re-renders with inline onClose', async () => {
+    const user = userEvent.setup();
+
+    function Wrapper() {
+      const [open, setOpen] = useState(false);
+      const [ticks, setTicks] = useState(0);
+      return (
+        <div>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open Dialog
+          </button>
+          <Modal isOpen={open} title="Stable Modal" onClose={() => setOpen(false)}>
+            <button type="button" onClick={() => setTicks((t) => t + 1)}>
+              Re-render {ticks}
+            </button>
+          </Modal>
+        </div>
+      );
+    }
+
+    render(<Wrapper />);
+    const trigger = screen.getByRole('button', { name: 'Open Dialog' });
+    await user.click(trigger);
+
+    const rerenderBtn = screen.getByRole('button', { name: 'Re-render 0' });
+    await user.click(rerenderBtn);
+    expect(screen.getByRole('button', { name: 'Re-render 1' })).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
   });
 });

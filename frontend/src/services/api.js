@@ -7,6 +7,7 @@ const AUTH_NO_REFRESH_PATHS = ['/auth/login', '/auth/refresh', '/auth/logout'];
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 15000,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',

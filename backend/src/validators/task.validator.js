@@ -32,22 +32,24 @@ export const listTasksQuerySchema = z
   })
   .strict();
 
-export const createTaskSchema = z.object({
-  project: objectIdSchema,
-  title: z
-    .string({ error: 'Task title is required' })
-    .trim()
-    .min(2, 'Task title must be at least 2 characters')
-    .max(160, 'Task title must not exceed 160 characters'),
-  description: z
-    .string()
-    .trim()
-    .max(4000, 'Task description must not exceed 4000 characters')
-    .default(''),
-  priority: z.enum(TASK_PRIORITY_VALUES).default('Medium'),
-  assignee: nullableObjectIdSchema.optional().default(null),
-  deadline: nullableDateSchema.optional().default(null),
-});
+export const createTaskSchema = z
+  .object({
+    project: objectIdSchema,
+    title: z
+      .string({ error: 'Task title is required' })
+      .trim()
+      .min(2, 'Task title must be at least 2 characters')
+      .max(160, 'Task title must not exceed 160 characters'),
+    description: z
+      .string()
+      .trim()
+      .max(4000, 'Task description must not exceed 4000 characters')
+      .default(''),
+    priority: z.enum(TASK_PRIORITY_VALUES).default('Medium'),
+    assignee: nullableObjectIdSchema.optional().default(null),
+    deadline: nullableDateSchema.optional().default(null),
+  })
+  .strict();
 
 export const updateTaskSchema = z
   .object({
@@ -72,7 +74,9 @@ export const updateTaskSchema = z
     message: 'At least one field must be provided for update',
   });
 
-export const updateTaskStatusSchema = z.object({
-  status: z.enum(TASK_STATUS_VALUES),
-  position: z.number().finite().min(0, 'Position cannot be negative').optional(),
-});
+export const updateTaskStatusSchema = z
+  .object({
+    status: z.enum(TASK_STATUS_VALUES),
+    position: z.number().finite().min(0, 'Position cannot be negative').optional(),
+  })
+  .strict();
