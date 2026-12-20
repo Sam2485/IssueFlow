@@ -242,7 +242,10 @@ describe('Phase 14 – Cross-module edge cases & error handling', () => {
   });
 
   it('returns safe 500 INTERNAL_ERROR without leaking stack traces when a database query fails in production mode', async () => {
-    vi.spyOn(User, 'findOne').mockRejectedValueOnce(new Error('Simulated DB outage'));
+    const errorLogSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(User, 'findOne').mockReturnValueOnce({
+      select: vi.fn().mockRejectedValueOnce(new Error('Simulated DB outage')),
+    });
 
     const res = await request(prodApp)
       .post('/api/v1/auth/login')
@@ -254,5 +257,6 @@ describe('Phase 14 – Cross-module edge cases & error handling', () => {
     expect(res.body.error.code).toBe('INTERNAL_ERROR');
     expect(res.body.error.message).toBe('An unexpected error occurred');
     expect(res.body.error.details).toBeUndefined();
+    expect(errorLogSpy).toHaveBeenCalledWith(expect.stringContaining('Simulated DB outage'));
   });
 });

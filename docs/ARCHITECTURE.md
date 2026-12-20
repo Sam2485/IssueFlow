@@ -1,8 +1,8 @@
 # IssueFlow – Project & Bug Tracking System
 ## Approved Architecture Document
 
-> **Status:** Stage 1 Approved (with adjustments below) — **Target Runtime:** Node.js `v26.15.1` LTS (`Lithium`)  
-> **Note:** Phase 1–16 are implemented incrementally. Do not introduce features outside this approved scope.
+> **Status:** All 16 implementation phases complete — **Target Runtime:** Node.js `v26.15.1` LTS (`Lithium`)  
+> **Companion Docs:** [API Reference](API.md) · [Security Architecture](SECURITY.md) · [Database Design](DATABASE.md)
 
 ---
 
